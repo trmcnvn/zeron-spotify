@@ -1,0 +1,34 @@
+{
+  "description": "What's playing on any of your Spotify Connect devices, with controls, in the title bar.",
+  "entry": "init.luau",
+  "id": "spotify",
+  "name": "Spotify",
+  "network": {
+    "hosts": [
+      "api.spotify.com",
+      "accounts.spotify.com",
+      "*.scdn.co",
+      "*.spotifycdn.com"
+    ]
+  },
+  "permissions": [
+    "ui.add",
+    "network",
+    "web",
+    "clipboard",
+    "panel.tabs"
+  ],
+  "settings_description": "What plays on any of your Spotify Connect devices, in the title bar. Click it to see the cover, control playback and move it between devices.",
+  "signature": {
+    "files": {
+      "README.md": "148fd943145ea412698e7b01b9d4d380155397616045ddad3e43f56d31b968fc",
+      "init.luau": "e8ce6c819250e96260821ef6c9fd6927bd08f3223d08950caf67a39f49e4f0e7",
+      "pkce.luau": "3bffda198dbbf61b12352afa8e23dd5dabf2943de520f608e3e623284bb204d5",
+      "spotify.luau": "e083f880691d25242ef84a4fb6a42ecc4ffd11f4ada2ae01e492bfa44c5eecb1",
+      "zeron.luau": "178b79b55566c9643b26181539b8e1348482179a169da98ba384cd66f3f8a483"
+    },
+    "key": "vPC-qSgPyHLB-Tbi5BLSbhryAFX5eS3vfTbUngIQ_wI",
+    "sig": "CueAZiqJeOkk9AXHG_2AJS92bySNxjrAvHx7FfVGoctZ9vr5svgOnPurGBZb1m4pAjGaET4W7VbPUVFmaNyPDQ"
+  },
+  "version": "0.1.0"
+}
