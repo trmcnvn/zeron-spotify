@@ -455,48 +455,25 @@ end
 
 local open = ui.state("spotify.open", false)
 
--- Whether Zeron's Expand shows (the panel open): it stands a control's
--- width left of the panel toggle, where the pill would be, so the pill
--- leaves it that room.
-local expand_shown = ui.state("spotify.expand_shown", false)
-zeron.place {
-	at = "#panel-expand",
-	after = function(): Node
-		expand_shown:set(true)
-		ui.on_cleanup(function()
-			expand_shown:set(false)
-		end)
-		return ui.div { w = 0, h = 0 }
-	end,
-}
+local function art(): string?
+	local t = track()
+	return t and t.art
+end
 
+-- (A string tooltip, in the theme's look as the bar's others are: the
+-- face is made again as its words change.)
+local function tip(): string
+	local p = spotify.playback:get()
+	if not spotify.signed_in() then
+		return "Connect Spotify"
+	elseif p and p.track then
+		return `On {p.device.name or "a device"}`
+	end
+	return "Nothing playing on Spotify"
+end
+
+-- What plays and its controls, opening the player.
 local function Pill(): Node
-	ui.every(1000, spotify.beat)
-	spotify.beat()
-	local panel = zeron.live("panel")
-	ui.effect(function()
-		if not spotify.signed_in() and open:peek() then
-			open:set(false)
-		end
-	end)
-
-	local function art(): string?
-		local t = track()
-		return t and t.art
-	end
-
-	-- (A string tooltip, in the theme's look as the bar's others are: the
-	-- face is made again as its words change.)
-	local function tip(): string
-		local p = spotify.playback:get()
-		if not spotify.signed_in() then
-			return "Connect Spotify"
-		elseif p and p.track then
-			return `On {p.device.name or "a device"}`
-		end
-		return "Nothing playing on Spotify"
-	end
-
 	local face = ui.presence(tip, function(words: string): Node
 		return ui.button {
 			label = "Spotify",
@@ -504,7 +481,6 @@ local function Pill(): Node
 			tooltip_placement = IconButton.placement("bottom"),
 			h = "$zeron.icon_button.md",
 			min_w = "$zeron.icon_button.md",
-			max_w = 260,
 			px = 4,
 			gap = 6,
 			items = "center",
@@ -542,7 +518,8 @@ local function Pill(): Node
 					text_size = "$font.size.sm",
 					weight = "$font.weight.medium",
 					truncate = true,
-					min_w = 0,
+					max_w = 200,
+					shrink = 0,
 				}
 			end),
 		}
@@ -559,33 +536,6 @@ local function Pill(): Node
 			w = 372,
 			build = Player,
 		}, "menu")),
-		Dialog.Dialog {
-			open = connecting,
-			title = "Connect Spotify",
-			size = "md",
-			dismissable = false,
-			confirm = {
-				label = "Finish",
-				keep_open = true,
-				disabled = function(): boolean
-					return answer(pasted:get()) == nil
-				end,
-				on_click = finish,
-			},
-			aside = {
-				label = "Sign in inside Zeron instead",
-				on_click = function()
-					local p = panel()
-					if missing() or not p then
-						zeron.toast(if missing() then "Add your app's Client ID first." else "Open a chat first: signing in inside Zeron uses its side panel.")
-						return
-					end
-					spotify.set_client_id(client_input:peek())
-					p.open_tab { kind = "sign-in", title = "Spotify sign-in", data = { key = "sign-in" } }
-				end,
-			},
-			build = ConnectSteps,
-		},
 		ui.show(function(): boolean
 			return track() ~= nil
 		end, function(): Node
@@ -607,8 +557,73 @@ local function Pill(): Node
 				},
 			}
 		end),
-		ui.show(expand_shown, ui.div { w = "$zeron.icon_button.md", shrink = 0 }),
 	}
 end
 
-zeron.place { at = "#titlebar-actions", before = Pill }
+-- While the panel is open, Zeron's Expand stands a control's width left
+-- of the panel toggle, under the title bar's actions row, whose whole width
+-- takes the pointer: anything in that row hides it from clicks. So then the
+-- pill leaves the row and stands left of Expand instead, in its place.
+-- (Which build of that place stands now, 0 none: a build's cleanup can
+-- come after the next build, as the plugin reloads.)
+local expand_shown = ui.state("spotify.expand_shown", 0)
+zeron.place {
+	at = "#panel-expand",
+	before = function(): Node
+		local mine = ui.now()
+		expand_shown:set(mine)
+		ui.on_cleanup(function()
+			if expand_shown:peek() == mine then
+				expand_shown:set(0)
+			end
+		end)
+		return ui.row { absolute = true, left = -420, right = 32, top = 0, justify = "end", pointer_events = "none", ui.row { pointer_events = "auto", Pill() } }
+	end,
+}
+
+zeron.place {
+	at = "#titlebar-actions",
+	before = function(): Node
+		ui.every(1000, spotify.beat)
+		spotify.beat()
+		local panel = zeron.live("panel")
+		ui.effect(function()
+			if not spotify.signed_in() and open:peek() then
+				open:set(false)
+			end
+		end)
+		return ui.row {
+			items = "center",
+			Dialog.Dialog {
+				open = connecting,
+				title = "Connect Spotify",
+				size = "md",
+				dismissable = false,
+				confirm = {
+					label = "Finish",
+					keep_open = true,
+					disabled = function(): boolean
+						return answer(pasted:get()) == nil
+					end,
+					on_click = finish,
+				},
+				aside = {
+					label = "Sign in inside Zeron instead",
+					on_click = function()
+						local p = panel()
+						if missing() or not p then
+							zeron.toast(if missing() then "Add your app's Client ID first." else "Open a chat first: signing in inside Zeron uses its side panel.")
+							return
+						end
+						spotify.set_client_id(client_input:peek())
+						p.open_tab { kind = "sign-in", title = "Spotify sign-in", data = { key = "sign-in" } }
+					end,
+				},
+				build = ConnectSteps,
+			},
+			ui.show(function(): boolean
+				return expand_shown:get() == 0
+			end, Pill),
+		}
+	end,
+}

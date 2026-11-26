@@ -62,7 +62,7 @@ Spotify scopes: `user-read-playback-state`, `user-modify-playback-state`, `user-
 
 ## Known issues
 
-- With the side panel open, Zeron's Expand button sits where the end of the title bar item would be. The plugin leaves room for it while it shows.
+- With the side panel open, Zeron puts its Expand button under the title bar's actions, where anything a plugin adds there would stop clicks reaching it. So while Expand shows, the plugin's item moves beside it instead.
 
 ## Files
 
