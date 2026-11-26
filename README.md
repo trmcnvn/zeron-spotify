@@ -5,6 +5,13 @@ A [Zeron](https://zeron.sh) plugin that shows what plays on any of your Spotify 
 - **Title bar:** the cover, "Title · Artist", and play/pause and next.
 - **Player** (click the title bar item): the large cover, like, a seek bar, previous/play/next, volume, and your devices. Click a device to move playback there.
 
+<p>
+  <img src=".github/titlebar.png" alt="The title bar item: cover, title and artist, play/pause and next" width="410">
+</p>
+<p>
+  <img src=".github/player.png" alt="The player: cover, like, seek bar, controls, volume and devices" width="365">
+</p>
+
 It talks to the Spotify Web API directly, with your own Spotify app, so nothing runs in between.
 
 ## Requirements
