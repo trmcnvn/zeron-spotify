@@ -13,6 +13,7 @@ local Glass = require("@ds/glass")
 local Icon = require("@ds/icon")
 local IconButton = require("@ds/icon_button")
 local Menu = require("@ds/menu")
+local island = require("@ds/island")
 
 local spotify = Spotify(zeron)
 
@@ -541,6 +542,7 @@ local function Pill(): Node
 		end, function(): Node
 			return ui.row {
 				items = "center",
+				gap = "$zeron.island.gap",
 				IconButton.IconButton {
 					label = "Play or pause",
 					tone = "bar",
@@ -577,7 +579,17 @@ zeron.place {
 				expand_shown:set(0)
 			end
 		end)
-		return ui.row { absolute = true, left = -420, right = 32, top = 0, justify = "end", pointer_events = "none", ui.row { pointer_events = "auto", Pill() } }
+		-- (A group's gap off Expand, as the bar's groups stand apart.)
+		local m = island.metrics()
+		return ui.row {
+			absolute = true,
+			left = -420,
+			right = m.control + m.group,
+			top = 0,
+			justify = "end",
+			pointer_events = "none",
+			ui.row { pointer_events = "auto", Pill() },
+		}
 	end,
 }
 
@@ -623,7 +635,12 @@ zeron.place {
 			},
 			ui.show(function(): boolean
 				return expand_shown:get() == 0
-			end, Pill),
+			end, function(): Node
+				-- (A group's gap off Zeron's controls: the bar's row puts a
+				-- control's gap between them, the rest is ours.)
+				local m = island.metrics()
+				return ui.row { mr = m.group - m.gap, Pill() }
+			end),
 		}
 	end,
 }
