@@ -62,7 +62,7 @@ Spotify scopes: `user-read-playback-state`, `user-modify-playback-state`, `user-
 
 ## Known issues
 
-- With the side panel open, Zeron puts its Expand button under the title bar's actions, where anything a plugin adds there would stop clicks reaching it. So while Expand shows, the plugin's item moves beside it instead.
+- Zeron floats buttons of its own beside the panel toggle (Expand with the side panel open, Updates with an update to install), where anything a plugin adds to the title bar's actions would cover them or stop clicks reaching them. So the plugin's item stands at the end of the open chats' tabs instead, which Zeron keeps clear of those buttons.
 
 ## Files
 

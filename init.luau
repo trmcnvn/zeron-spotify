@@ -562,34 +562,27 @@ local function Pill(): Node
 	}
 end
 
--- While the panel is open, Zeron's Expand stands a control's width left
--- of the panel toggle, under the title bar's actions row, whose whole width
--- takes the pointer: anything in that row hides it from clicks. So then the
--- pill leaves the row and stands left of Expand instead, in its place.
--- (Which build of that place stands now, 0 none: a build's cleanup can
--- come after the next build, as the plugin reloads.)
-local expand_shown = ui.state("spotify.expand_shown", 0)
+-- Zeron floats buttons of its own beside the panel toggle, past the title
+-- bar's actions row: Expand while the panel is open, Updates while there's
+-- one to install. The open chats' strip keeps clear of them all (its end's
+-- padding), and the actions row takes the pointer across its whole width.
+-- So the pill stands at the strip's end, left of whichever show, and in the
+-- actions row only when there's no strip. (Which build of the strip's place
+-- stands now, 0 none: a build's cleanup can come after the next build, as
+-- the plugin reloads.)
+local in_tabs = ui.state("spotify.in_tabs", 0)
+
 zeron.place {
-	at = "#panel-expand",
-	before = function(): Node
+	at = "#session-tabs-scroll",
+	after = function(): Node
 		local mine = ui.now()
-		expand_shown:set(mine)
+		in_tabs:set(mine)
 		ui.on_cleanup(function()
-			if expand_shown:peek() == mine then
-				expand_shown:set(0)
+			if in_tabs:peek() == mine then
+				in_tabs:set(0)
 			end
 		end)
-		-- (A group's gap off Expand, as the bar's groups stand apart.)
-		local m = island.metrics()
-		return ui.row {
-			absolute = true,
-			left = -420,
-			right = m.control + m.group,
-			top = 0,
-			justify = "end",
-			pointer_events = "none",
-			ui.row { pointer_events = "auto", Pill() },
-		}
+		return ui.row { shrink = 0, items = "center", ml = island.metrics().group, Pill() }
 	end,
 }
 
@@ -634,7 +627,7 @@ zeron.place {
 				build = ConnectSteps,
 			},
 			ui.show(function(): boolean
-				return expand_shown:get() == 0
+				return in_tabs:get() == 0
 			end, function(): Node
 				-- (A group's gap off Zeron's controls: the bar's row puts a
 				-- control's gap between them, the rest is ours.)
