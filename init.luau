@@ -368,6 +368,10 @@ local function Player(): Node
 		local t = track()
 		return t and t.cover
 	end
+	local function is_item(): boolean
+		local t = track()
+		return t ~= nil and t.uri ~= nil
+	end
 	return ui.column {
 		w = 340,
 		gap = "$space.3",
@@ -395,39 +399,44 @@ local function Player(): Node
 						ui.text {
 							function(): string
 								local t = track()
-								return t and `{t.artists} — {t.album}` or ""
+								if not t then
+									return ""
+								end
+								return if t.album == "" then t.artists else `{t.artists} — {t.album}`
 							end,
 							text_size = "$font.size.sm",
 							color = "$text.secondary",
 							truncate = true,
 						},
 					},
-					Like(),
+					ui.show(is_item, Like),
 				},
-				ui.column {
-					gap = "$space.1",
-					Seek(),
-					ui.row {
-						justify = "between",
-						ui.text {
-							function(): string
-								return clock(spotify.position())
-							end,
-							text_size = "$font.size.xs",
-							color = "$text.tertiary",
-							tabular = true,
+				ui.show(is_item, function(): Node
+					return ui.column {
+						gap = "$space.1",
+						Seek(),
+						ui.row {
+							justify = "between",
+							ui.text {
+								function(): string
+									return clock(spotify.position())
+								end,
+								text_size = "$font.size.xs",
+								color = "$text.tertiary",
+								tabular = true,
+							},
+							ui.text {
+								function(): string
+									local t = track()
+									return clock(t and t.duration or 0)
+								end,
+								text_size = "$font.size.xs",
+								color = "$text.tertiary",
+								tabular = true,
+							},
 						},
-						ui.text {
-							function(): string
-								local t = track()
-								return clock(t and t.duration or 0)
-							end,
-							text_size = "$font.size.xs",
-							color = "$text.tertiary",
-							tabular = true,
-						},
-					},
-				},
+					}
+				end),
 				ui.row {
 					justify = "center",
 					items = "center",

@@ -11,6 +11,8 @@ local REDIRECT = "http://127.0.0.1:43117/callback"
 local SCOPES = "user-read-playback-state user-modify-playback-state user-read-currently-playing user-library-read user-library-modify"
 local FORM = { ["Content-Type"] = "application/x-www-form-urlencoded" }
 
+local DJ = "spotify:playlist:37i9dQZF1EYkqdzj48dyYq"
+
 local PLAYING_EVERY = 3
 local IDLE_EVERY = 10
 
@@ -312,6 +314,9 @@ return function(zeron: any)
 		end
 		local j = r.json
 		local track = track_of(j.item)
+		if not track and type(j.context) == "table" and j.context.uri == DJ then
+			track = { name = "DJ", artists = "Spotify", album = "", duration = 0 }
+		end
 		local device = j.device or {}
 		playback:set({
 			playing = j.is_playing == true,
