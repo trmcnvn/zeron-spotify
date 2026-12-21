@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify and pack the signed plugin
+        run: |
+          node --input-type=module <<'JS'
+          import { createHash, verify } from 'node:crypto'
+          import { readFileSync, writeFileSync } from 'node:fs'
+
+          const format = 'zeron-plugin:v1'
+          const manifest = JSON.parse(readFileSync('zeron-plugin.json', 'utf8'))
+          const { id, version, signature } = manifest
+          if (process.env.GITHUB_REF_NAME !== `v${version}`) throw new Error(`Expected tag v${version}`)
+
+          const { key, files: hashes, sig } = signature
+          const signed = { ...manifest, signature: { key, files: hashes } }
+          const canonical = JSON.stringify(signed, (_, value) =>
+            value && typeof value === 'object' && !Array.isArray(value)
+              ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]]))
+              : value
+          )
+          const publicKey = { format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x: key } }
+          if (!verify(null, Buffer.from(`${format}\n${canonical}`), publicKey, Buffer.from(sig, 'base64url'))) {
+            throw new Error('Invalid Zeron manifest signature')
+          }
+
+          const files = {}
+          for (const [name, hash] of Object.entries(hashes)) {
+            const data = readFileSync(name)
+            if (createHash('sha256').update(data).digest('hex') !== hash) {
+              throw new Error(`${name} differs from the signed version`)
+            }
+            files[name] = data.toString('base64')
+          }
+          writeFileSync(`${id}-${version}.zeron-plugin`, JSON.stringify({ files, format, manifest }))
+          JS
+      - name: Publish the signed plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" spotify-*.zeron-plugin \
+            --verify-tag --title "Spotify for Zeron $GITHUB_REF_NAME" \
+            --notes 'In Zeron, open Settings → Plugins → Install and paste the [latest release link](https://github.com/trmcnvn/zeron-spotify/releases/latest). See the [setup guide](https://github.com/trmcnvn/zeron-spotify#set-up).'
