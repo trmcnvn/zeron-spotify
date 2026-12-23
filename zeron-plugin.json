@@ -1,6 +1,7 @@
 {
   "description": "What's playing on any of your Spotify Connect devices, with controls, in the title bar.",
   "entry": "init.luau",
+  "icon": "icon.svg",
   "id": "spotify",
   "name": "Spotify",
   "network": {
@@ -22,13 +23,14 @@
   "signature": {
     "files": {
       "README.md": "5b530b8ad39ad8a4d1c224ed767ab9acf8c7d04054670845b30df84c39adef77",
+      "icon.svg": "ca52ccb1c3af8c4a236c86b9dbb31c0398fcf8971bd8dd98a4ea1ddf32d39ace",
       "init.luau": "314f2d871d75890baa92b01aa6f5202d346c26932c82ce97c46001fa998cad97",
       "pkce.luau": "3bffda198dbbf61b12352afa8e23dd5dabf2943de520f608e3e623284bb204d5",
       "spotify.luau": "1a7a387d598a34564ad43a70d00951b7f56ead03ba0fe897e4ece257cdaaa343",
       "zeron.luau": "178b79b55566c9643b26181539b8e1348482179a169da98ba384cd66f3f8a483"
     },
     "key": "vPC-qSgPyHLB-Tbi5BLSbhryAFX5eS3vfTbUngIQ_wI",
-    "sig": "d2dP8vqKwxVeQBNe3U3RYx4dZrvRQj9F89ZaaOCT9eXgsDavHXSsrrCY9okGM8umnVHqHka62fZYk07HIRUKAA"
+    "sig": "CN2eF6BwnD6J584-VeFkeNNMRFSfv52emuYYwfO6kxA8N1Vjck8oIHSFxxoCsKbhlpLq4Nd3p7pz3Cd35cJOBA"
   },
-  "version": "0.2.0"
+  "version": "0.2.1"
 }
